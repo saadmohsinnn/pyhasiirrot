@@ -1,4 +1,5 @@
 from datetime import date
+from demodata import CLEANERS, CUSTOMERS
 from logic import (Cleaner, Customer, Proposal, Visit, booked_slots, days_between, free_slots, handle_decline,
                    has_regular_visit, holiday_visits, move_window, next_regular_visit, plan_moves, refund,
                    regular_visits)
@@ -111,6 +112,15 @@ def test_decline_gives_refund_when_no_other_time_is_free():
     assert new_proposal.new_slot is None
     assert new_proposal.refund == 72.5
 
+def test_demo_plan_never_double_books_a_slot():
+    proposals, booked = plan_moves(CUSTOMERS, CLEANERS, date(2026, 12, 21), date(2027, 1, 8))
+    regular = booked_slots(regular_visits(CUSTOMERS, date(2026, 12, 24), date(2027, 2, 12)))
+    new_slots = []
+    for proposal in proposals:
+        if proposal.new_slot is not None:
+            assert proposal.new_slot not in regular
+            new_slots.append(proposal.new_slot)
+    assert len(new_slots) == len (set(new_slots))
 
 
 
