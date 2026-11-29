@@ -80,7 +80,23 @@ def holiday_visits(visits: list[Visit]) -> list[Visit]:
             result.append(visit)
     return result
 
+def next_regular_visit(customer: Customer, day: date) -> date:
+    """Return the customer's next regular visit after the given day that is not on a holiday."""
+    next_day = day + timedelta(days=1)
+    while True:
+        if has_regular_visit(customer, next_day) and next_day not in FINNISH_HOLIDAYS:
+            return next_day
+        next_day += timedelta(days=1)
 
+def move_window(customer: Customer, holiday: date) -> list[date]:
+    """Return the working days to which a visit on a holiday can be moved."""
+    first = holiday - timedelta(days=6)
+    last = next_regular_visit(customer, holiday) - timedelta(days=1)
+    window = []
+    for day in days_between(first, last):
+        if day.weekday() < 5 and day not in FINNISH_HOLIDAYS:
+            window.append(day)
+    return window
 
 
 
