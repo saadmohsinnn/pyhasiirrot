@@ -114,7 +114,7 @@ def test_decline_gives_refund_when_no_other_time_is_free():
 
 def test_demo_plan_never_double_books_a_slot():
     proposals, booked = plan_moves(CUSTOMERS, CLEANERS, date(2026, 12, 21), date(2027, 1, 8))
-    regular = booked_slots(regular_visits(CUSTOMERS, date(2026, 12, 24), date(2027, 2, 12)))
+    regular = booked_slots(regular_visits(CUSTOMERS, date(2026, 12, 14), date(2027, 2, 12)))
     new_slots = []
     for proposal in proposals:
         if proposal.new_slot is not None:
