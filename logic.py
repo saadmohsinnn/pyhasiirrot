@@ -98,8 +98,34 @@ def move_window(customer: Customer, holiday: date) -> list[date]:
             window.append(day)
     return window
 
+def booked_slots(visits: list[Visit]) -> set[tuple[str, date, str]]:
+    """Return the (cleaner, day, slot) combinations that are already taken."""
+    booked = set()
+    for visit in visits:
+        if visit.day not in FINNISH_HOLIDAYS:
+            booked.add((visit.cleaner_id, visit.day, visit.slot))
+    return booked
 
-
+def free_slots(visit: Visit, customer: Customer, cleaners: list[Cleaner],
+               booked: set[tuple[str, date, str]]) -> list[tuple[str, date, str]]:
+    """Return free (cleaner, day, slot) options for a holiday visit, best option first."""
+    options = []
+    for day in move_window(customer, visit.day):
+        for cleaner in cleaners:
+            same_cleaner = cleaner.id == customer.cleaner_id
+            if not same_cleaner and cleaner.area != customer.area:
+                continue
+            if day in cleaner.vacation:
+                continue
+            for slot in SLOTS:
+                if (cleaner.id, day, slot) not in booked:
+                    rank = (0 if same_cleaner else 1, abs((day - visit.day).days), day)
+                    options.append((rank, cleaner.id, day, slot))
+    options.sort()
+    best_first = []
+    for rank, cleaner_id, day, slot in options:
+        best_first.append((cleaner_id, day, slot))
+    return best_first
 
 
 

@@ -1,5 +1,6 @@
 from datetime import date
-from logic import Customer, has_regular_visit, holiday_visits, move_window, next_regular_visit, regular_visits
+from logic import (Cleaner, Customer, Visit, booked_slots, days_between, free_slots, has_regular_visit,
+                   holiday_visits, move_window, next_regular_visit, regular_visits)
 
 def make_customer(visits_per_month, week_offset, weekday=3):
     return Customer("K01", "Koti 01", "Espoo",  "S1", weekday, "AP", visits_per_month, week_offset, 290.0)
@@ -41,3 +42,38 @@ def test_move_window_has_only_working_days_before_next_visit():
     assert window[-1] == date(2026, 12, 30)
     assert date(2026, 12, 25) not in window
     assert len (window) == 7
+
+def test_booked_slots_ignore_holiday_vists():
+    visits = [Visit("K01", "S1", date (2026, 12, 23), "AP"), Visit("K02", "S1", date (2026, 12, 24), "AP")]
+    booked = booked_slots(visits)
+    assert ("S1", date(2026, 12, 23), "AP") in booked
+    assert ("S1", date(2026, 12, 24), "AP") not in booked
+
+def test_free_slots_prefers_same_cleaner_and_nearest_day():
+    customer = make_customer(4, 0)
+    visit = Visit("K01", "S1", date (2026, 12, 24), "AP")
+    cleaners = [Cleaner("S1", "Aino", "Espoo"), Cleaner("S2", "Eetu", "Espoo"), Cleaner("S3", "Helmi", "Vantaa")]
+    booked = {("S1", date(2026, 12, 23), "AP"), ("S1", date(2026, 12, 23), "IP"), ("S1", date(2026, 12, 22), "AP")}
+    options = free_slots(visit, customer, cleaners, booked)
+    assert options[0] == ("S1", date (2026, 12, 22), "IP")
+    for cleaner_id, day, slot in options:
+        assert cleaner_id != "S3"
+
+def test_free_slots_uses_other_cleaner_when_own_is_on_vacation():
+    customer = make_customer(4, 0)
+    visit = Visit("K01", "S1", date (2026, 12, 24), "AP")
+    vacation = frozenset(days_between(date(2026, 12, 18), date(2026, 12, 30)))
+    cleaners = [Cleaner("S1", "Aino", "Espoo", vacation), Cleaner("S2", "Eetu", "Espoo")]
+    options = free_slots(visit, customer, cleaners, set ())
+    assert options[0] == ("S2", date(2026, 12, 23), "AP")
+
+
+
+
+
+
+
+
+
+
+
