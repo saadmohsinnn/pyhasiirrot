@@ -43,6 +43,13 @@ class Visit:
     day: date
     slot: str
 
+
+@dataclass(frozen=True)
+class Proposal:
+    visit: Visit
+    new_slot: tuple[str, date, str] | None
+    refund: float
+
 def week_number(day: date) -> int:
     """Return how many weeks have passed since ANCHOR_MONDAY."""
     return (day - ANCHOR_MONDAY).days // 7
@@ -126,6 +133,41 @@ def free_slots(visit: Visit, customer: Customer, cleaners: list[Cleaner],
     for rank, cleaner_id, day, slot in options:
         best_first.append((cleaner_id, day, slot))
     return best_first
+
+def refund(customer: Customer) -> float:
+    """Return the refund for one cancelled visit: the visit's share of the monthly price."""
+    return round(customer.monthly_price / customer.visits_per_month, 2)
+
+def plan_moves(customers: list[Customer], cleaners: list[Cleaner], start: date, end: date) -> list[Proposal]:
+    """Propose a new time for every regular visit that falls on a holiday between start and end."""
+    customers_by_id = {}
+    for customer in customers:
+        customers_by_id[customer.id] = customer
+
+    all_visits = regular_visits(customers, start - timedelta(days=7), end + timedelta(days=35))
+    booked = booked_slots(all_visits)
+
+    ranked = []
+    for visit in holiday_visits(all_visits):
+        if start <= visit.day <= end:
+            customer = customers_by_id[visit.customer_id]
+            rank = (customer.visits_per_month, -refund(customer), visit.day, customer.id)
+            ranked.append((rank, visit))
+    ranked.sort()
+
+    proposals = []
+    for rank, visit in ranked:
+        customer = customers_by_id[visit.customer_id]
+        options = free_slots(visit, customer, cleaners, booked)
+        if options:
+            best = options[0]
+            booked.add(best)
+            proposals.append(Proposal(visit, best, 0.0))
+        else:
+            proposals.append(Proposal(visit, None, refund(customer)))
+    return proposals
+
+
 
 
 

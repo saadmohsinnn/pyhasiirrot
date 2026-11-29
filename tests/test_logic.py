@@ -1,6 +1,6 @@
 from datetime import date
 from logic import (Cleaner, Customer, Visit, booked_slots, days_between, free_slots, has_regular_visit,
-                   holiday_visits, move_window, next_regular_visit, regular_visits)
+                   holiday_visits, move_window, next_regular_visit, plan_moves, refund, regular_visits)
 
 def make_customer(visits_per_month, week_offset, weekday=3):
     return Customer("K01", "Koti 01", "Espoo",  "S1", weekday, "AP", visits_per_month, week_offset, 290.0)
@@ -67,7 +67,24 @@ def test_free_slots_uses_other_cleaner_when_own_is_on_vacation():
     options = free_slots(visit, customer, cleaners, set ())
     assert options[0] == ("S2", date(2026, 12, 23), "AP")
 
+def test_refund_is_one_visits_share_of_monthly_price():
+    customer = make_customer(2, 0)
+    assert refund(customer) == 145.0
 
+def test_plan_moves_gives_free_slot_to_monthly_firts():
+    monthly = Customer("K01", "Koti 01", "Espoo", "S1", 3, "AP", 1, 2, 165.0)
+    weekly = Customer("K02", "Koti 02", "Espoo", "S1", 3, "IP", 4, 0, 520.0)
+    wednesday = Customer("K03", "Koti 03", "Espoo", "S1", 2, "AP", 4, 0, 520.0)
+    vacation = frozenset(days_between(date(2026, 12, 18), date(2026, 12, 22))
+                         + days_between(date(2026, 12, 24), date(2026, 12, 30)))
+    cleaners = [Cleaner("S1", "Aino", "Espoo", vacation)]
+    proposals = plan_moves([monthly, weekly, wednesday], cleaners, date(2026, 12, 24), date (2026, 12, 24))
+    assert len(proposals) == 2
+    assert proposals[0].visit.customer_id == "K01"
+    assert proposals[0].new_slot == ("S1", date (2026, 12, 23), "IP")
+    assert proposals[1].visit.customer_id == "K02"
+    assert proposals[1].new_slot is None
+    assert proposals[1].refund == 130.0
 
 
 
