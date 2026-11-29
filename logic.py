@@ -138,7 +138,8 @@ def refund(customer: Customer) -> float:
     """Return the refund for one cancelled visit: the visit's share of the monthly price."""
     return round(customer.monthly_price / customer.visits_per_month, 2)
 
-def plan_moves(customers: list[Customer], cleaners: list[Cleaner], start: date, end: date) -> list[Proposal]:
+def plan_moves(customers: list[Customer], cleaners: list[Cleaner], start: date,
+               end: date) -> tuple[list[Proposal], set[tuple[str, date, str]]]:
     """Propose a new time for every regular visit that falls on a holiday between start and end."""
     customers_by_id = {}
     for customer in customers:
@@ -165,9 +166,18 @@ def plan_moves(customers: list[Customer], cleaners: list[Cleaner], start: date, 
             proposals.append(Proposal(visit, best, 0.0))
         else:
             proposals.append(Proposal(visit, None, refund(customer)))
-    return proposals
+    return proposals, booked
 
-
+def handle_decline(proposal: Proposal, customer: Customer, cleaners: list[Cleaner],
+                   booked: set[tuple[str, date, str]], declined: set[tuple[str, date, str]]) -> Proposal:
+    """Return a new proposal after the customer declined the proposed time"""
+    declined.add(proposal.new_slot)
+    booked.discard(proposal.new_slot)
+    for option in free_slots(proposal.visit, customer, cleaners, booked):
+        if option not in declined:
+            booked.add(option)
+            return Proposal(proposal.visit, option, 0.0)
+    return Proposal(proposal.visit, None, refund(customer))
 
 
 

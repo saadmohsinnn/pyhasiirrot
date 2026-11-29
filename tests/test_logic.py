@@ -1,6 +1,7 @@
 from datetime import date
-from logic import (Cleaner, Customer, Visit, booked_slots, days_between, free_slots, has_regular_visit,
-                   holiday_visits, move_window, next_regular_visit, plan_moves, refund, regular_visits)
+from logic import (Cleaner, Customer, Proposal, Visit, booked_slots, days_between, free_slots, handle_decline,
+                   has_regular_visit, holiday_visits, move_window, next_regular_visit, plan_moves, refund,
+                   regular_visits)
 
 def make_customer(visits_per_month, week_offset, weekday=3):
     return Customer("K01", "Koti 01", "Espoo",  "S1", weekday, "AP", visits_per_month, week_offset, 290.0)
@@ -78,13 +79,48 @@ def test_plan_moves_gives_free_slot_to_monthly_firts():
     vacation = frozenset(days_between(date(2026, 12, 18), date(2026, 12, 22))
                          + days_between(date(2026, 12, 24), date(2026, 12, 30)))
     cleaners = [Cleaner("S1", "Aino", "Espoo", vacation)]
-    proposals = plan_moves([monthly, weekly, wednesday], cleaners, date(2026, 12, 24), date (2026, 12, 24))
+    proposals, booked = plan_moves([monthly, weekly, wednesday], cleaners, date(2026, 12, 24), date(2026, 12, 24))
     assert len(proposals) == 2
     assert proposals[0].visit.customer_id == "K01"
     assert proposals[0].new_slot == ("S1", date (2026, 12, 23), "IP")
     assert proposals[1].visit.customer_id == "K02"
     assert proposals[1].new_slot is None
     assert proposals[1].refund == 130.0
+    assert ("S1", date(2026, 12, 23), "IP") in booked
+
+def test_declined_time_is_released_and_next_option_offered():
+    customer = make_customer(4, 0)
+    visit = Visit("K01", "S1", date (2026, 12, 24), "AP")
+    cleaners = [Cleaner("S1", "Aino", "Espoo")]
+    proposal = Proposal(visit, ("S1", date(2026, 12, 23), "IP"), 0.0)
+    booked = {("S1", date(2026, 12, 23), "AP"), ("S1", date(2026, 12, 23), "IP")}
+    new_proposal = handle_decline(proposal, customer, cleaners, booked, set())
+    assert new_proposal.new_slot == ("S1", date (2026, 12, 22), "AP")
+    assert ("S1", date(2026, 12, 23), "IP") not in booked
+    assert ("S1", date(2026, 12, 22), "AP") in booked
+
+def test_decline_gives_refund_when_no_other_time_is_free():
+    customer = make_customer(4, 0)
+    visit = Visit("K01", "S1", date (2026, 12, 24), "AP")
+    vacation = frozenset(days_between(date(2026, 12, 18), date(2026, 12, 22))
+                         + days_between(date(2026, 12, 24), date(2026, 12, 30)))
+    cleaners = [Cleaner("S1", "Aino", "Espoo", vacation)]
+    proposal = Proposal(visit, ("S1", date(2026, 12, 23), "IP"), 0.0)
+    booked = {("S1", date(2026, 12, 23), "AP"), ("S1", date(2026, 12, 23), "IP")}
+    new_proposal = handle_decline(proposal, customer, cleaners, booked, set())
+    assert new_proposal.new_slot is None
+    assert new_proposal.refund == 72.5
+
+
+
+
+
+
+
+
+
+
+
 
 
 
