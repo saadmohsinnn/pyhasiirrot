@@ -4,7 +4,7 @@ Selaimessa toimiva demo, joka auttaa kotisiivousyrityksen työnjohtoa siirtämä
 
 Joulun ja loppiaisen välillä 2026-2027 pyhiä on neljä arkipäivää (24.12., 25.12., 1.1. ja 6.1.). Jokaiselle niille osuvalle vakiokäynnille pitää löytää uusi aika tai käynti pitää hyvittää. Demo tekee siirtoehdotukset, kirjoittaa asiakkaalle viestiluonnoksen ja käsittelee tilanteen, jossa asiakas hylkää ehdotetun ajan.
 
-Demo: linkki lisätään julkaisun jälkeen.
+Demo: https://pyhasiirrot.streamlit.app
 
 ## Käynnistys omalla koneella
 
