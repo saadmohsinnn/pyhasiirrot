@@ -55,6 +55,20 @@ st.write("Kun vakiokäynti osuu pyhäpäivälle, demo ehdottaa sille uuden ajan.
          "Jos vapaata aikaa ei löydy, se laskee asiakkaalle hyvityksen.")
 st.caption("Kaikki tiedot ovat kuvitteellisia: 6 siivoojaa ja 92 vakioasiakasta.")
 
+with st.expander("Miten ehdotukset lasketaan"):
+    st.markdown(
+        "- Siivouksia tehdään arkisin, joten pyhälle osuva käynti siirretään tai hyvitetään "
+        "(Kotovan sopimusehtojen kohta 3).\n"
+        "- Uusi aika haetaan arkipäiviltä aikaisintaan 6 päivää ennen pyhää ja ennen asiakkaan seuraavaa "
+        "vakiokäyntiä.\n"
+        "- Ensin tarjotaan asiakkaan omaa siivoojaa, sitten saman alueen siivoojaa. Lähin päivä voittaa, "
+        "ja tasatilanteessa aikaisempi.\n"
+        "- Vapaat ajat jaetaan ensin kerran kuussa siivottaville, koska heille väliin jäävä käynti tarkoittaa "
+        "kahden kuukauden taukoa.\n"
+        "- Jos aikaa ei löydy, hyvitys on käynnin osuus kuukausihinnasta (kohdat 4.2 ja 6).\n"
+        "- Jos asiakas hylkää ajan, se vapautetaan muille ja asiakkaalle tarjotaan seuraavaksi parasta aikaa."
+    )
+
 start = st.date_input("Jakson alku", date(2026, 12, 21), format="DD.MM.YYYY")
 end = st.date_input("Jakson loppu", date(2027, 1, 8), format="DD.MM.YYYY")
 
