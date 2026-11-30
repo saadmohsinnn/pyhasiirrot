@@ -10,7 +10,7 @@ Demo: https://pyhasiirrot.streamlit.app
 
 Testattu Python 3.13:lla.
 
-    git clone https://github.com/saadmohsinn/pyhasiirrot.git
+    git clone https://github.com/saadmohsinnn/pyhasiirrot.git
     cd pyhasiirrot
     python3 -m venv .venv
     source .venv/bin/activate
