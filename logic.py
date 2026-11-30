@@ -55,14 +55,14 @@ def week_number(day: date) -> int:
     return (day - ANCHOR_MONDAY).days // 7
 
 def has_regular_visit(customer: Customer, day: date) -> bool:
-    """Return true if the customer regular visit falls on the given day."""
+    """Return True if the customer's regular visit falls on the given day."""
     if day.weekday() != customer.weekday:
      return False
     cycle = CYCLE_WEEKS[customer.visits_per_month]
     return week_number(day) % cycle == customer.week_offset
 
 def days_between(start: date, end: date) -> list[date]:
-    """Return everyday form start to end, both included."""
+    """Return every day from start to end, both included."""
     days = []
     day = start
     while day <= end:
