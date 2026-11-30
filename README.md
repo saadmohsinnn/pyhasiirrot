@@ -10,7 +10,7 @@ Demo: linkki lisätään julkaisun jälkeen.
 
 Testattu Python 3.13:lla.
 
-    git clone https://github.com/KAYTTAJA/pyhasiirrot.git
+    git clone https://github.com/saadmohsinn/pyhasiirrot.git
     cd pyhasiirrot
     python3 -m venv .venv
     source .venv/bin/activate
