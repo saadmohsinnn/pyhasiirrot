@@ -5,7 +5,7 @@ from datetime import date
 import streamlit as st
 
 from demodata import CLEANERS, CUSTOMERS
-from logic import plan_moves
+from logic import Customer, Proposal, handle_decline, plan_moves
 
 WEEKDAYS = ["ma", "ti", "ke", "to", "pe", "la", "su"]
 SLOT_TIMES = {"AP": "klo 8.00", "IP": "klo 12.30"}
@@ -23,6 +23,31 @@ def show_time(day: date, slot: str) -> str:
     """Return a visit time in Finnish, for example 'to 24.12.2026 klo 8.00'."""
     return f"{WEEKDAYS[day.weekday()]} {day.day}.{day.month}.{day.year} {SLOT_TIMES[slot]}"
 
+def status_of(proposal: Proposal) -> str:
+    """Return the state of a proposal as shown to the supervisor."""
+    if proposal.new_slot is None:
+        return "hyvitetään"
+    if proposal.visit in st.session_state["accepted"]:
+        return "vahvistettu"
+    return "odottaa vastausta"
+
+def message_for(proposal: Proposal, customer: Customer) -> str:
+    """Return a draft message to the customer about the moved or refunded visit."""
+    old_time = show_time(proposal.visit.day, proposal.visit.slot)
+    if proposal.new_slot is None:
+        amount = f"{proposal.refund_2.f}". replace(".", ", ")
+        return (f"Hei!\n\nPyhäpäivän takia siivouksenne {old_time} ei toteudu, emmekä löytäneet sille "
+                f"korvaavaa aikaa ennen seuraavaa käyntiänne. Hyvitämme käynnin osuuden {amount} € "
+                f"seuraavassa laskussa.\n\nYstävällisin terveisin\nAsiakaspalvelu")
+    cleaner_id, day, slot = proposal.new_slot
+    if cleaner_id == proposal.visit.cleaner_id:
+        cleaner_text = f"Siivoojananne on tuttu {CLEANER_NAMES[cleaner_id]}."
+    else:
+        cleaner_text = "Tällä kertaa siivoojana on {CLEANER_NAMES[cleaner_id]}"
+    return (f"Hei!\n\nPyhäpäivän takia siivouksenne {old_time} ei toteudu. Ehdotamme uudeksi ajaksi "
+            f"{show_time(day, slot)}. {cleaner_text} Sopiiko aika? Vastaattehan tähän viestiin.\n\n"
+            f"Ystävällisin terveisin\nAsiakaspalvelu")
+
 
 st.set_page_config(page_title="Pyhäsiirrot", layout="wide")
 st.title("Pyhäpäivien siirtosuunnittelija")
@@ -37,6 +62,8 @@ if st.button("Laske siirtoehdotukset", type="primary"):
     proposals, booked = plan_moves(CUSTOMERS, CLEANERS, start, end)
     st.session_state["proposals"] = proposals
     st.session_state["booked"] = booked
+    st.session_state["accepted"] = set()
+    st.session_state["declined"] = {}
 
 if "proposals" in st.session_state:
     proposals = st.session_state["proposals"]
@@ -65,6 +92,7 @@ if "proposals" in st.session_state:
             "Uusi aika": new_time,
             "Uusi siivooja": new_cleaner,
             "Hyvitys €": proposal.refund,
+            "Tila": status_of(proposal)
         })
 
     col1, col2, col3, col4 = st.columns(4)
@@ -73,3 +101,36 @@ if "proposals" in st.session_state:
     col3.metric("Sama siivooja säilyi", f"{same_cleaner} / {moved}")
     col4.metric("Hyvitykset yhteensä", f"{refunds:.2f} €")
     st.dataframe(rows, width="stretch", hide_index=True)
+
+    st.subheader("Asiakkaan vastaus")
+    labels = []
+    for proposal in proposals:
+        customer = CUSTOMERS_BY_ID[proposal.visit.customer_id]
+        labels.append(f"{customer.name}, {show_time(proposal.visit.day, proposal.visit.slot)}")
+    choice = st.selectbox("Valitse käynti", labels)
+    index = labels.index(choice)
+    proposal = proposals[index]
+    customer = CUSTOMERS_BY_ID[proposal.visit.customer_id]
+
+    st.text_area("Viestiluonnos asiakkaalle", message_for(proposal, customer), height=170)
+
+    if status_of(proposal) == "odottaa vastausta":
+        col_yes, col_no = st.columns(2)
+        if col_yes.button("Asiakas hyväksyy ajan"):
+            st.session_state["accepted"].add(proposal.visit)
+            st.rerun()
+        if col_no.button("Asiakas hylkää ajan"):
+            if proposal.visit not in st.session_state["declined"]:
+                st.session_state["declined"][proposal.visit] = set()
+            declined = st.session_state["declined"][proposal.visit]
+            proposals[index] = handle_decline(proposal, customer, CLEANERS, st.session_state["booked"], declined)
+            st.rerun()
+    else:
+        st.info(f"Tila: {status_of(proposal)}")
+
+
+
+
+
+
+
