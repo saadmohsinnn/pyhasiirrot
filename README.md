@@ -25,7 +25,7 @@ Testit ajetaan näin.
 
 - Siivouksia tehdään arkisin, joten pyhälle osuva käynti siirretään tai hyvitetään (Kotovan sopimusehtojen kohta 3).
 - Uusi aika haetaan arkipäiviltä aikaisintaan 6 päivää ennen pyhää ja ennen asiakkaan seuraavaa vakiokäyntiä.
-- Ensin tarjotaan asiakkaan omaa siivoojaa, sitten saman alueen siivoojaa. Lähin päivä voittaa, ja tasatilanteessa aikaisempi.
+- Ensin tarjotaan asiakkaan omaa siivoojaa, sitten saman alueen siivoojaa. Lähin päivä voittaa ja tasatilanteessa aikaisempi.
 - Vapaat ajat jaetaan ensin kerran kuussa siivottaville, koska heille väliin jäävä käynti tarkoittaa kahden kuukauden taukoa.
 - Jos aikaa ei löydy, hyvitys on käynnin osuus kuukausihinnasta (kohdat 4.2 ja 6).
 - Jos asiakas hylkää ajan, se vapautetaan muille ja asiakkaalle tarjotaan seuraavaksi parasta aikaa.
